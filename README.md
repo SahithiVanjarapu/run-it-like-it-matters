@@ -8,7 +8,7 @@ with one command. Everything runs locally. No cloud account needed.
 Needs Docker with Compose v2.
 
 ```bash
-make up          # build, start, and wait until Docker reports "healthy"
+make up          
 ```
 
 (Without `make`: `docker compose up -d --build`.)
@@ -76,6 +76,12 @@ make kind-up        # cluster + 3 replicas of v1
 make kind-rollout   # roll to v2 while a pod in the cluster sends traffic; prints failed=0
 make kind-down
 ```
+
+deployment "greet" successfully rolled out
+==> waiting for the load generator to finish
+pod/loadgen condition met
+RESULT ok=2326 failed=0 versions={'v1': 442, 'v2': 1884}
+PASS: zero failed requests during the rollout
 
 How it avoids dropping requests: `maxUnavailable: 0` (never below 3 ready pods), a readiness probe
 on `/readyz`, and on `SIGTERM` the app keeps serving for `DRAIN_SECONDS` while Kubernetes takes it
