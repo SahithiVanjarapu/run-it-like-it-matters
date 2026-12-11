@@ -1,0 +1,9 @@
+.git
+.github
+tests
+docs
+k8s
+scripts
+__pycache__
+*.md
+Makefile

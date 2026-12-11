@@ -1,0 +1,31 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE:-python:3.13-slim}
+    image: greet:${APP_VERSION:-local}
+    ports:
+      - "127.0.0.1:8080:8080"   # local only, not exposed on your LAN
+    environment:
+      APP_VERSION: ${APP_VERSION:-local}
+      DRAIN_SECONDS: "5"
+      # Off by default. `make crash-test` turns it on to prove auto-restart.
+      ENABLE_CRASH_ENDPOINT: ${ENABLE_CRASH_ENDPOINT:-0}
+    # Comes back by itself if the process dies (non-zero exit, OOM kill, etc.)
+    restart: unless-stopped
+    # Longer than DRAIN_SECONDS so `docker compose down` doesn't cut requests off
+    stop_grace_period: 15s
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    # Hard to break: read-only filesystem, no extra privileges, bounded resources
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 128m
+    cpus: 0.5
